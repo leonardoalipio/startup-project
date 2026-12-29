@@ -1,0 +1,21 @@
+/* Console: escuro, denso, com trilho de ícones. Para monitoramento, dados e ferramentas técnicas. */
+[data-design='console'] {
+  color-scheme: dark;
+  --canvas: #12141a;
+  --surface: #1a1d25;
+  --sunken: #252a35;
+  --ink: #e8ebf2;
+  --muted: #9aa3b5;
+  --line: #323846;
+  --accent: #f2b544;
+  --accent-ink: #1b1404;
+  --accent-soft: #46391c;
+  --danger: #ff8f85;
+  --danger-soft: #41211f;
+  --card-radius: 0.25rem;
+  --control-radius: 0.1875rem;
+  --row: 0.5rem;
+  --panel: 1rem;
+  --body-font: "IBM Plex Sans", "Segoe UI", Roboto, system-ui, sans-serif;
+  --display-font: "IBM Plex Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}

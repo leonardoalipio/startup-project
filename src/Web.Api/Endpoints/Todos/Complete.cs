@@ -21,6 +21,7 @@ internal sealed class Complete : IEndpoint
 
             return result.Match(Results.NoContent, CustomResults.Problem);
         })
+        .Produces(StatusCodes.Status204NoContent)
         .WithTags(Tags.Todos)
         .RequireAuthorization();
     }

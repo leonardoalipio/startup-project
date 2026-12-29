@@ -3,32 +3,37 @@ name: Build
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
+  pull_request:
 
-env:
-  DOTNET_VERSION: "10.x"
+permissions:
+  contents: read
 
 jobs:
-  build:
+  api:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v5
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v5
+      - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: ${{ env.DOTNET_VERSION }}
+          dotnet-version: "10.x"
+      - run: dotnet build StartupProject.slnx --configuration Release
+      - run: dotnet test StartupProject.slnx --configuration Release --no-build
 
-      - name: Restore
-        run: dotnet restore CleanArchitecture.slnx
-
-      - name: Build
-        run: dotnet build CleanArchitecture.slnx --configuration Release --no-restore
-
-      - name: Test
-        run: dotnet test CleanArchitecture.slnx --configuration Release --no-restore --no-build
-
-      - name: Publish
-        run: dotnet publish CleanArchitecture.slnx --configuration Release --no-restore --no-build
+  client:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: client/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - name: Check that the API types match openapi.json
+        run: npm run api:types && git diff --exit-code -- src/api/schema.d.ts

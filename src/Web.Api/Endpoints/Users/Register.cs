@@ -27,6 +27,7 @@ internal sealed class Register : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
+        .Produces<Guid>()
         .WithTags(Tags.Users)
         .RequireRateLimiting(RateLimitingPolicies.Authentication);
     }

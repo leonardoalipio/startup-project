@@ -1,307 +1,57 @@
-# Clean Architecture Template
+# Startup Project
 
-A Clean Architecture starter for **.NET 10**. Batteries included, opinionated where it matters, and easy to extend.
+.NET 10 API (Clean Architecture) with a React client.
 
-## What's included in the template?
-
-- **SharedKernel** project with common Domain-Driven Design abstractions.
-- **Domain** layer with sample entities and domain events.
-- **Application** layer with abstractions for:
-  - CQRS (lightweight, MediatR-free command/query handlers)
-  - Example use cases (Todos and Users)
-  - Cross-cutting concerns (logging, validation) implemented as decorators
-- **Infrastructure** layer with:
-  - JWT authentication with **refresh tokens** (with token rotation)
-  - Permission-based authorization
-  - EF Core + PostgreSQL (snake_case naming, migrations)
-  - **HybridCache** for fast, unified caching with cache invalidation
-  - Serilog structured logging
-- **Web.Api** layer with:
-  - Minimal API endpoints
-  - **Rate limiting** (configurable global + authentication policies)
-  - **OpenTelemetry** tracing and metrics (ASP.NET Core, HTTP, Npgsql, runtime)
-  - Global exception handling and `ProblemDetails`
-  - Swagger / OpenAPI with JWT support
-- **Seq** for searching and analyzing structured logs
-  - Seq is available at http://localhost:8081 by default
-- **Testing** projects
-  - Architecture testing (`ArchitectureTests`)
-  - Unit testing (`Application.UnitTests`)
-  - Integration testing with **Testcontainers** (`IntegrationTests`)
-
-## Getting started
+## Run
 
 ```bash
-docker compose up -d        # PostgreSQL + Seq
-dotnet run --project src/Web.Api
+docker compose up --build
 ```
 
-Run the full test suite (the integration tests spin up a throwaway PostgreSQL container, so
-Docker must be running):
+| What | Where |
+|---|---|
+| Web | http://localhost:3000 |
+| API (Swagger) | http://localhost:5000/swagger |
+| PostgreSQL | `localhost:5432`, `postgres` / `postgres` |
 
-```bash
-dotnet test CleanArchitecture.slnx
-```
+Every save reloads: Vite updates the page in place, and `dotnet watch` rebuilds and restarts the API in a few seconds. Migrations run on startup. If a port is taken, set `WEB_PORT`, `API_PORT` or `DB_PORT` in a `.env` file.
 
-To target .NET 8 or .NET 9 instead of .NET 10, see the notes in `Directory.Build.props`.
-
-- project created by milanjovanovic 
-
-# Clean Architecture
-
-## `src` folder
-
-
-This project follows a Clean Architecture / DDD structure in .NET 10 using C#.
-
-The `src` folder contains the main application code, divided by responsibility and business domain.
-
-## 1. `Domain`
-This is the heart of the application and contains the business model.
-
-Responsibilities:
-- Entities and aggregates
-- Domain events
-- Business rules and invariants
-- Domain-specific validation errors
-- Core business concepts
-
-Typical files:
-- `Users/User.cs`
-- `Users/RefreshToken.cs`
-- `Todos/TodoItem.cs`
-- `Todos/Priority.cs`
-- `Todos/TodoItemCreatedDomainEvent.cs`
-
-Pattern:
-- Domain classes are usually named by the business concept
-- Business validation is done here, not in controllers or API endpoints
-- This layer should not depend on database or HTTP frameworks
-
-## 2. `Application`
-This layer contains use cases and orchestration logic.
-
-Responsibilities:
-- Commands and queries
-- Handlers
-- Validation and use-case flow
-- Application abstractions
-- Contracts used by infrastructure
-
-Typical files:
-- `Todos/Create/CreateTodoCommand.cs`
-- `Todos/Create/CreateTodoCommandHandler.cs`
-- `Users/Login/LoginCommand.cs`
-- `Users/Login/LoginCommandHandler.cs`
-- `Users/AccessTokensResponse.cs`
-
-Pattern:
-- Features are grouped by business area, such as `Users` and `Todos`
-- Each feature usually has its own folder
-- A normal pattern is:
-  - `Command` or `Query`
-  - `CommandHandler` or `QueryHandler`
-  - optional `Response` or result model
-
-This keeps the application organized and follows a clear feature-based structure.
-
-## 3. `Infrastructure`
-This layer contains technical implementations for external concerns.
-
-Responsibilities:
-- Database access
-- Entity Framework setup
-- Authentication
-- Authorization
-- Token creation
-- File or service integrations
-- Time providers
-
-Typical files:
-- `Database/ApplicationDbContext.cs`
-- `Authentication/TokenProvider.cs`
-- `Authentication/PasswordHasher.cs`
-- `Authorization/PermissionAuthorizationHandler.cs`
-- `Time/SystemDateTimeProvider.cs`
-
-Pattern:
-- Infrastructure implements interfaces declared in the application or shared layers
-- It contains the technical detail used to support the business logic
-- This layer depends on external libraries and frameworks
-
-## 4. `SharedKernel`
-This layer contains reusable common primitives shared by several projects.
-
-Responsibilities:
-- Base classes
-- Result pattern
-- Error abstractions
-- Validation model
-- Common interfaces
-
-Typical files:
-- `Entity.cs`
-- `Result.cs`
-- `Error.cs`
-- `ValidationError.cs`
-- `IDomainEvent.cs`
-
-Pattern:
-- Keep it generic and reusable
-- Avoid placing business-specific logic here
-
-## 5. `Web.Api`
-This is the presentation and entry point of the application.
-
-Responsibilities:
-- ASP.NET Core configuration
-- Dependency injection
-- Endpoints
-- Middleware
-- Request handling
-- API startup
-
-Typical files:
-- `Program.cs`
-- `DependencyInjection.cs`
-- `Endpoints/...`
-- `Middleware/...`
-- `Extensions/...`
-
-Pattern:
-- The API layer is usually thin
-- It routes requests to application handlers
-- It should not contain most business rules
-
-## Overall folder structure
+## Structure
 
 ```text
 src/
-  Application/
-    Abstractions/
-    Todos/
-    Users/
-  Domain/
-    Todos/
-    Users/
-  Infrastructure/
-    Authentication/
-    Authorization/
-    Database/
-    Time/
-    Todos/
-    Users/
-  SharedKernel/
-  Web.Api/
-    Endpoints/
-    Extensions/
-    Infrastructure/
-    Middleware/
+  SharedKernel/    Result, Error, Entity, domain events
+  Domain/          entities and business rules
+  Application/     use cases: one folder per command or query
+  Infrastructure/  EF Core, PostgreSQL, authentication
+  Web.Api/         endpoints and startup
+tests/             unit, architecture and integration tests
+client/src/
+  api/             typed client generated from the OpenAPI contract
+  components/      shared UI, built on design tokens
+  design/          design systems: tokens (theme.css) and layouts
+  features/        one folder per feature
 ```
 
-## Naming and project pattern
+`Todos` is a complete example, from the database to the screen.
 
-The project follows a common Clean Architecture pattern:
+## Designs
 
-- `Domain`: holds business concepts and rules
-- `Application`: holds use cases and orchestration
-- `Infrastructure`: holds technical implementations
-- `Web.Api`: exposes the system to clients
-- `SharedKernel`: holds shared abstractions used across layers
+Each folder in `client/src/design` is a design system. With more than one, a switcher appears in the corner of the page. To settle on one, delete the other folders; to create one, copy a folder and change its `id`, `theme.css` and layouts.
 
-This keeps the system decoupled and easier to maintain as it grows.
+| Folder | Layout | Good for |
+|---|---|---|
+| `sidebar` | dark side menu, soft cards | internal systems, back office |
+| `editorial` | top menu, narrow column, serif titles | portals, content, public products |
+| `console` | dark, dense, icon rail | monitoring, data, technical tools |
 
----
+## Tests
 
-# Test projects in `tests`
-
-The `tests` folder contains automated tests for the application. It is organized by test type and by feature area.
-
-## 1. `Application.UnitTests`
-This project contains unit tests for application use cases.
-
-Responsibilities:
-- Validate handlers and business workflows
-- Test command and query execution logic
-- Verify validation and result behavior
-- Use in-memory or test-specific data setup
-
-Typical structure:
-- `Todos/`
-  - `CreateTodoCommandHandlerTests.cs`
-  - `UpdateTodoCommandHandlerTests.cs`
-  - `CompleteTodoCommandHandlerTests.cs`
-- `Users/`
-  - `LoginUserCommandHandlerTests.cs`
-  - `RegisterUserCommandHandlerTests.cs`
-  - `RefreshTokenCommandHandlerTests.cs`
-
-Pattern:
-- Tests are usually named after the class or handler under test
-- Example: `CreateTodoCommandHandlerTests` tests the create use case
-- This project verifies the logic of the `Application` layer
-
-## 2. `ArchitectureTests`
-This project checks architectural rules and boundaries.
-
-Responsibilities:
-- Validate that dependencies follow the expected architecture
-- Enforce application-layer rules
-- Catch violations such as incorrect project references
-
-Typical structure:
-- `Layers/LayerTests.cs`
-
-Pattern:
-- These are not business tests
-- They protect the architecture from regression
-- They ensure the system still respects Clean Architecture rules
-
-## 3. `IntegrationTests`
-This project tests how the system behaves in a more realistic setup.
-
-Responsibilities:
-- Verify full API behavior
-- Test integration between application, infrastructure, and API
-- Validate HTTP endpoints and data flow
-- Exercise the system with real infrastructure dependencies
-
-Typical structure:
-- `Todos/TodosTests.cs`
-- `Users/UsersTests.cs`
-- `BaseIntegrationTest.cs`
-- `IntegrationTestWebAppFactory.cs`
-
-Pattern:
-- These tests are closer to end-to-end behavior than unit tests
-- They usually run against a test application factory and a configured test environment
-
-## Test project structure
-
-```text
-tests/
-  Application.UnitTests/
-    Todos/
-    Users/
-  ArchitectureTests/
-    Layers/
-  IntegrationTests/
-    Todos/
-    Users/
+```bash
+dotnet test StartupProject.slnx    # needs the .NET 10 runtime, and Docker for the integration tests
+cd client && npm run lint && npm run build
 ```
 
-## Why this test layout is useful
+## Production
 
-- `Application.UnitTests`: fast and focused validation of business logic
-- `ArchitectureTests`: protects the clean architecture boundaries
-- `IntegrationTests`: verifies the app works together through API flows
-
-This combination gives a clear testing pyramid:
-- unit tests for logic
-- architecture tests for boundaries
-- integration tests for overall behavior
-
-Together, the `src` and `tests` folders reflect the Clean Architecture approach:
-- business logic is kept central and isolated
-- infrastructure and API are separate
-- tests validate behavior at multiple levels
+Both Dockerfiles build a production image by default. Configure the API with `ConnectionStrings__Database`, `Jwt__Secret` (32+ characters), `Jwt__Issuer`, `Jwt__Audience` and `Jwt__ExpirationInMinutes`, and set `ASPNETCORE_FORWARDEDHEADERS_ENABLED=true` when it is reachable only through the web proxy, so rate limits see each client's address. Migrations run automatically only in Development. The web image forwards `/api` to `API_URL`.

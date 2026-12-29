@@ -398,3 +398,8 @@ FodyWeavers.xsd
 *.sln.iml
 
 .containers/
+
+# Local environment
+.env
+.claude/settings.local.json
+CLAUDE.local.md

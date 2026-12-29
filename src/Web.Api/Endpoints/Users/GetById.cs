@@ -22,6 +22,7 @@ internal sealed class GetById : IEndpoint
             return result.Match(Results.Ok, CustomResults.Problem);
         })
         .HasPermission(Permissions.UsersAccess)
+        .Produces<UserResponse>()
         .WithTags(Tags.Users);
     }
 }

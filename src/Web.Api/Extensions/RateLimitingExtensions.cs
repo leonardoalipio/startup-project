@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Web.Api.Infrastructure;
 
@@ -44,7 +45,8 @@ internal static class RateLimitingExtensions
 
     private static string GetPartitionKey(HttpContext httpContext)
     {
-        return httpContext.User.Identity?.Name
+        // The token has no name claim, so the user id identifies who is calling.
+        return httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
             ?? httpContext.Connection.RemoteIpAddress?.ToString()
             ?? "anonymous";
     }

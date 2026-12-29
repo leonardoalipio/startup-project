@@ -24,6 +24,7 @@ internal sealed class RefreshToken : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
+        .Produces<AccessTokensResponse>()
         .WithTags(Tags.Users)
         .RequireRateLimiting(RateLimitingPolicies.Authentication);
     }

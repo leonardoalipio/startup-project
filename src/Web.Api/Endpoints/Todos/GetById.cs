@@ -21,6 +21,7 @@ internal sealed class GetById : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
+        .Produces<TodoResponse>()
         .WithTags(Tags.Todos)
         .RequireAuthorization();
     }

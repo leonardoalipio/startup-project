@@ -1,0 +1,20 @@
+/* Editorial: menu no topo, coluna estreita e títulos serifados. Para sites, portais e produtos de conteúdo. */
+[data-design='editorial'] {
+  --canvas: #ffffff;
+  --surface: #ffffff;
+  --sunken: #f0f3f8;
+  --ink: #101a33;
+  --muted: #56607a;
+  --line: #cfd6e4;
+  --accent: #2340c7;
+  --accent-ink: #ffffff;
+  --accent-soft: #dfe6ff;
+  --danger: #a8172f;
+  --danger-soft: #fdebee;
+  --card-radius: 0rem;
+  --control-radius: 0.125rem;
+  --row: 1.125rem;
+  --panel: 1.75rem;
+  --body-font: "Avenir Next", Avenir, "Segoe UI", Ubuntu, system-ui, sans-serif;
+  --display-font: Charter, "Bitstream Charter", "Iowan Old Style", Cambria, Georgia, serif;
+}

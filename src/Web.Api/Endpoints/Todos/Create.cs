@@ -38,6 +38,7 @@ internal sealed class Create : IEndpoint
 
             return result.Match(Results.Ok, CustomResults.Problem);
         })
+        .Produces<Guid>()
         .WithTags(Tags.Todos)
         .RequireAuthorization();
     }

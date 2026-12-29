@@ -19,6 +19,7 @@ internal sealed class GetTodosQueryHandler(IApplicationDbContext context, IUserC
 
         List<TodoResponse> todos = await context.TodoItems
             .Where(todoItem => todoItem.UserId == query.UserId)
+            .OrderBy(todoItem => todoItem.CreatedAt)
             .Select(todoItem => new TodoResponse
             {
                 Id = todoItem.Id,

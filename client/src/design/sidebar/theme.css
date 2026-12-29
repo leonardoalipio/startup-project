@@ -1,0 +1,22 @@
+/* Operação: menu lateral escuro e cartões suaves. Para sistemas internos, ERPs e backoffice. */
+[data-design='sidebar'] {
+  --canvas: #f5f7f6;
+  --surface: #ffffff;
+  --sunken: #eef2f0;
+  --ink: #14231f;
+  --muted: #5b6b66;
+  --line: #dde4e1;
+  --accent: #047857;
+  --accent-ink: #ffffff;
+  --accent-soft: #d1fae5;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+  --card-radius: 1rem;
+  --control-radius: 0.625rem;
+  --row: 0.875rem;
+  --panel: 1.5rem;
+  --body-font: Inter, ui-sans-serif, system-ui, sans-serif;
+  --display-font: var(--body-font);
+
+  --rail: #132b25;
+}
